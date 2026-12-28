@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Airbnb's Cancellation Predictor — Visual Overview</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #263348;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --accent: #f59e0b;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --purple: #a78bfa;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-alt: #f1f5f9;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+        --primary: #0284c7;
+        --accent: #d97706;
+        --success: #16a34a;
+        --danger: #dc2626;
+        --purple: #7c3aed;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .notice {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .notice strong { color: var(--text); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.08rem;
+      font-weight: 600;
+    }
+
+    .bar-row {
+      margin-bottom: 14px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    .bar-track {
+      height: 14px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+    }
+
+    input[type="range"] {
+      width: 190px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cm-grid {
+      display: grid;
+      grid-template-columns: 90px 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .cm-head {
+      color: var(--muted);
+      font-weight: 600;
+      padding: 4px;
+    }
+
+    .cm-cell {
+      padding: 16px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .cm-num {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .cm-tag {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .metric-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .pill-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .pill-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .step {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .step-num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .step-title {
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    svg text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 14px; }
+      .metric-pills { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Airbnb's Cancellation Predictor</h1>
+        <p>Binary classification for cancellations within 14 days of arrival &middot; Stratified 70/30 split &middot; Random Forest (200 trees)</p>
+      </div>
+      <span class="badge">Interactive Spec Overview</span>
+    </div>
+
+    <div class="notice">
+      <strong>Note on scope:</strong> KPI cards and baseline/balanced recall figures reflect your reported specification
+      (<strong>119,390 records</strong>, <strong>8.35% positive rate</strong>, <strong>3.1%</strong> vs. <strong>41.2%</strong> recall at threshold 0.50).
+      The threshold sweep and confusion matrix simulator below illustrate the precision&ndash;recall trade-off on a simulated 30% test split (<em>n = 35,817</em>) until
+      <code>data/cancel_predictor_dataset.csv</code> is added and <code>notebooks/cancel_predictor.ipynb</code> is executed.
+    </div>
+
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Dataset Size</div>
+        <div class="kpi-value">119,390</div>
+        <div class="kpi-sub">32 raw features before leakage removal</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Last-Minute Cancellations</div>
+        <div class="kpi-value" style="color: var(--accent);">8.35%</div>
+        <div class="kpi-sub">91.65% majority class &rarr; accuracy trap</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">RF Recall (Default, 0.50)</div>
+        <div class="kpi-value" style="color: var(--danger);">3.1%</div>
+        <div class="kpi-sub">Misses ~96.9% of last-minute cancels</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">RF Recall (class_weight='balanced')</div>
+        <div class="kpi-value" style="color: var(--success);">41.2%</div>
+        <div class="kpi-sub">+38.1 pp gain (13.3&times; higher recall)</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Why Accuracy Alone Is Misleading (Class Imbalance)</h2>
+        <p style="font-size: 0.86rem; color: var(--muted); margin-top: 0;">
+          Predicting "No Cancellation" for every booking scores <strong>91.65% accuracy</strong> while catching zero cancellations.
+        </p>
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span>Not Canceled Within 14 Days (Class 0)</span>
+            <strong class="mono">91.65% (~109,421)</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 91.65%; background: var(--primary);"></div>
+          </div>
+        </div>
+        <div class="bar-row" style="margin-bottom: 0;">
+          <div class="bar-meta">
+            <span>Last-Minute Canceled &le; 14 Days (Class 1)</span>
+            <strong class="mono">8.35% (~9,969)</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 8.35%; background: var(--accent);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cancellation Recall Comparison (Threshold = 0.50)</h2>
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span>Naive "Always No Cancel" Baseline</span>
+            <strong class="mono">0.0% recall (91.65% acc)</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 0%; background: var(--muted);"></div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span>Random Forest (default weights)</span>
+            <strong class="mono">3.1% recall</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 3.1%; background: var(--danger);"></div>
+          </div>
+        </div>
+        <div class="bar-row" style="margin-bottom: 0;">
+          <div class="bar-meta">
+            <span>Random Forest (<code>class_weight='balanced'</code>)</span>
+            <strong class="mono">41.2% recall</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 41.2%; background: var(--success);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Interactive Threshold &amp; Confusion Matrix Explorer</h2>
+      <div class="controls">
+        <div class="toggle-group" role="group" aria-label="Model selection">
+          <button id="btn-balanced" class="toggle-btn active" type="button">Balanced RF (class_weight='balanced')</button>
+          <button id="btn-baseline" class="toggle-btn" type="button">Baseline RF (default)</button>
+        </div>
+        <div class="slider-wrap">
+          <label for="threshold-slider">Decision Threshold:</label>
+          <input id="threshold-slider" type="range" min="0.10" max="0.80" step="0.05" value="0.50" />
+          <strong id="threshold-readout" class="mono">0.50</strong>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div style="font-size: 0.84rem; color: var(--muted); margin-bottom: 10px;">
+            Simulated 30% Test Split (n = 35,817 &middot; 2,991 cancellations / 32,826 non-cancellations)
+          </div>
+          <div class="cm-grid">
+            <div></div>
+            <div class="cm-head">Pred: 0 (Keep)</div>
+            <div class="cm-head">Pred: 1 (Cancel)</div>
+
+            <div class="cm-head">Actual: 0</div>
+            <div class="cm-cell" style="background: rgba(56, 189, 248, 0.12);">
+              <span id="cm-tn" class="cm-num mono">30,362</span>
+              <span class="cm-tag">True Negative</span>
+            </div>
+            <div class="cm-cell" style="background: rgba(245, 158, 11, 0.12);">
+              <span id="cm-fp" class="cm-num mono">2,464</span>
+              <span class="cm-tag">False Positive</span>
+            </div>
+
+            <div class="cm-head">Actual: 1</div>
+            <div class="cm-cell" style="background: rgba(239, 68, 68, 0.12);">
+              <span id="cm-fn" class="cm-num mono">1,759</span>
+              <span class="cm-tag">False Negative</span>
+            </div>
+            <div class="cm-cell" style="background: rgba(34, 197, 94, 0.16);">
+              <span id="cm-tp" class="cm-num mono">1,232</span>
+              <span class="cm-tag">True Positive</span>
+            </div>
+          </div>
+
+          <div class="metric-pills">
+            <div class="pill">
+              <div class="pill-label">Recall</div>
+              <div id="m-recall" class="pill-val mono" style="color: var(--success);">41.2%</div>
+            </div>
+            <div class="pill">
+              <div class="pill-label">Precision</div>
+              <div id="m-precision" class="pill-val mono">33.3%</div>
+            </div>
+            <div class="pill">
+              <div class="pill-label">F1 Score</div>
+              <div id="m-f1" class="pill-val mono" style="color: var(--primary);">0.368</div>
+            </div>
+            <div class="pill">
+              <div class="pill-label">Accuracy</div>
+              <div id="m-acc" class="pill-val mono">88.2%</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.84rem; color: var(--muted); margin-bottom: 8px;">
+            Illustrative Precision, Recall &amp; F1 vs. Decision Threshold
+          </div>
+          <svg id="curve-svg" viewBox="0 0 520 260" width="100%" aria-label="Precision Recall F1 Curve"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Project Pipeline &amp; Host Actions</h2>
+      <div class="pipeline">
+        <div class="step">
+          <div class="step-num">Step 1</div>
+          <div class="step-title">Data Cleaning</div>
+          <div class="step-desc">Remove exact duplicates, impute missing <code>children</code> with 0, and drop leakage columns.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 2</div>
+          <div class="step-title">EDA &amp; Split</div>
+          <div class="step-desc">Histograms, box plots, and bar charts; stratified 70/30 split with <code>random_state=42</code>.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 3</div>
+          <div class="step-title">Balanced RF</div>
+          <div class="step-desc">200-tree Random Forest with <code>class_weight='balanced'</code> to counter 8.35% imbalance.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 4</div>
+          <div class="step-title">Threshold Tuning</div>
+          <div class="step-desc">Evaluate confusion matrix, precision, recall, and F1 across thresholds.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 5</div>
+          <div class="step-title">Early Host Action</div>
+          <div class="step-desc">Require higher deposits, open waitlists, or adjust cancellation fees on high-risk bookings.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_POS = 2991;
+    const TOTAL_NEG = 32826;
+    const TOTAL = TOTAL_POS + TOTAL_NEG;
+
+    // Illustrative threshold curves anchored at reported 0.50 recall values (0.412 balanced, 0.031 baseline).
+    const CURVES = {
+      balanced: [
+        { t: 0.10, recall: 0.890, precision: 0.125 },
+        { t: 0.15, recall: 0.835, precision: 0.152 },
+        { t: 0.20, recall: 0.770, precision: 0.181 },
+        { t: 0.25, recall: 0.705, precision: 0.212 },
+        { t: 0.30, recall: 0.640, precision: 0.242 },
+        { t: 0.35, recall: 0.578, precision: 0.270 },
+        { t: 0.40, recall: 0.520, precision: 0.295 },
+        { t: 0.45, recall: 0.465, precision: 0.315 },
+        { t: 0.50, recall: 0.412, precision: 0.333 },
+        { t: 0.55, recall: 0.345, precision: 0.372 },
+        { t: 0.60, recall: 0.280, precision: 0.418 },
+        { t: 0.65, recall: 0.215, precision: 0.470 },
+        { t: 0.70, recall: 0.155, precision: 0.528 },
+        { t: 0.75, recall: 0.102, precision: 0.590 },
+        { t: 0.80, recall: 0.060, precision: 0.655 }
+      ],
+      baseline: [
+        { t: 0.10, recall: 0.760, precision: 0.175 },
+        { t: 0.15, recall: 0.630, precision: 0.228 },
+        { t: 0.20, recall: 0.510, precision: 0.285 },
+        { t: 0.25, recall: 0.400, precision: 0.340 },
+        { t: 0.30, recall: 0.295, precision: 0.405 },
+        { t: 0.35, recall: 0.205, precision: 0.465 },
+        { t: 0.40, recall: 0.130, precision: 0.520 },
+        { t: 0.45, recall: 0.072, precision: 0.570 },
+        { t: 0.50, recall: 0.031, precision: 0.620 },
+        { t: 0.55, recall: 0.018, precision: 0.670 },
+        { t: 0.60, recall: 0.010, precision: 0.715 },
+        { t: 0.65, recall: 0.005, precision: 0.760 },
+        { t: 0.70, recall: 0.002, precision: 0.800 },
+        { t: 0.75, recall: 0.001, precision: 0.850 },
+        { t: 0.80, recall: 0.000, precision: 0.000 }
+      ]
+    };
+
+    let activeModel = "balanced";
+    let activeThreshold = 0.50;
+
+    const btnBalanced = document.getElementById("btn-balanced");
+    const btnBaseline = document.getElementById("btn-baseline");
+    const slider = document.getElementById("threshold-slider");
+    const readout = document.getElementById("threshold-readout");
+    const svg = document.getElementById("curve-svg");
+
+    function f1(p, r) {
+      return p + r > 0 ? (2 * p * r) / (p + r) : 0;
+    }
+
+    function render() {
+      const series = CURVES[activeModel];
+      const pt = series.find(d => Math.abs(d.t - activeThreshold) < 0.001) || series[8];
+
+      const tp = Math.round(TOTAL_POS * pt.recall);
+      const fn = TOTAL_POS - tp;
+      const fp = pt.precision > 0 ? Math.min(TOTAL_NEG, Math.round(tp * (1 / pt.precision - 1))) : 0;
+      const tn = TOTAL_NEG - fp;
+
+      const actualRecall = tp / TOTAL_POS;
+      const actualPrec = tp + fp > 0 ? tp / (tp + fp) : 0;
+      const actualF1 = f1(actualPrec, actualRecall);
+      const acc = (tp + tn) / TOTAL;
+
+      readout.textContent = activeThreshold.toFixed(2);
+      document.getElementById("cm-tp").textContent = tp.toLocaleString();
+      document.getElementById("cm-fn").textContent = fn.toLocaleString();
+      document.getElementById("cm-fp").textContent = fp.toLocaleString();
+      document.getElementById("cm-tn").textContent = tn.toLocaleString();
+
+      document.getElementById("m-recall").textContent = (actualRecall * 100).toFixed(1) + "%";
+      document.getElementById("m-precision").textContent = (actualPrec * 100).toFixed(1) + "%";
+      document.getElementById("m-f1").textContent = actualF1.toFixed(3);
+      document.getElementById("m-acc").textContent = (acc * 100).toFixed(1) + "%";
+
+      drawChart(series);
+    }
+
+    function drawChart(series) {
+      const W = 520, H = 260;
+      const pad = { l: 44, r: 16, t: 22, b: 36 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const x = t => pad.l + ((t - 0.10) / 0.70) * plotW;
+      const y = v => pad.t + (1 - v) * plotH;
+
+      const pathFor = getter =>
+        series.map((d, i) => `${i === 0 ? "M" : "L"}${x(d.t).toFixed(1)},${y(getter(d)).toFixed(1)}`).join(" ");
+
+      const gridTicks = [0, 0.25, 0.5, 0.75, 1.0];
+      const xTicks = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8];
+
+      let html = "";
+      gridTicks.forEach(v => {
+        const yy = y(v);
+        html += `<line x1="${pad.l}" y1="${yy}" x2="${W - pad.r}" y2="${yy}" stroke="var(--border)" stroke-dasharray="3,3" />`;
+        html += `<text x="${pad.l - 8}" y="${yy + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${Math.round(v * 100)}%</text>`;
+      });
+
+      xTicks.forEach(t => {
+        const xx = x(t);
+        html += `<text x="${xx}" y="${H - 12}" text-anchor="middle" font-size="12" fill="var(--muted)">${t.toFixed(1)}</text>`;
+      });
+
+      html += `<line x1="${x(activeThreshold)}" y1="${pad.t}" x2="${x(activeThreshold)}" y2="${H - pad.b}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5,4" />`;
+      html += `<path d="${pathFor(d => d.recall)}" fill="none" stroke="var(--success)" stroke-width="2.5" />`;
+      html += `<path d="${pathFor(d => d.precision)}" fill="none" stroke="var(--primary)" stroke-width="2.5" />`;
+      html += `<path d="${pathFor(d => f1(d.precision, d.recall))}" fill="none" stroke="var(--purple)" stroke-width="2.5" />`;
+
+      // Legend
+      html += `
+        <g font-size="12" fill="var(--text)">
+          <circle cx="62" cy="12" r="4" fill="var(--success)" /><text x="70" y="16">Recall</text>
+          <circle cx="130" cy="12" r="4" fill="var(--primary)" /><text x="138" y="16">Precision</text>
+          <circle cx="215" cy="12" r="4" fill="var(--purple)" /><text x="223" y="16">F1</text>
+          <line x1="265" y1="12" x2="281" y2="12" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4,2" />
+          <text x="286" y="16">Threshold (${activeThreshold.toFixed(2)})</text>
+        </g>
+      `;
+
+      svg.innerHTML = html;
+    }
+
+    btnBalanced.addEventListener("click", () => {
+      activeModel = "balanced";
+      btnBalanced.classList.add("active");
+      btnBaseline.classList.remove("active");
+      render();
+    });
+
+    btnBaseline.addEventListener("click", () => {
+      activeModel = "baseline";
+      btnBaseline.classList.add("active");
+      btnBalanced.classList.remove("active");
+      render();
+    });
+
+    slider.addEventListener("input", e => {
+      activeThreshold = parseFloat(e.target.value);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
